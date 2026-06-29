@@ -1,0 +1,1 @@
+"""HTTP middleware — applied to every request in registration order."""

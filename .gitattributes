@@ -1,0 +1,54 @@
+# =============================================================================
+# SportsOS — .gitattributes
+# Normalize line endings and mark binary files.
+# =============================================================================
+
+# Default: normalize all text files to LF on commit
+* text=auto eol=lf
+
+# Explicitly text
+*.py        text eol=lf
+*.ts        text eol=lf
+*.tsx       text eol=lf
+*.js        text eol=lf
+*.jsx       text eol=lf
+*.json      text eol=lf
+*.yaml      text eol=lf
+*.yml       text eol=lf
+*.toml      text eol=lf
+*.md        text eol=lf
+*.txt       text eol=lf
+*.sh        text eol=lf
+*.sql       text eol=lf
+*.env       text eol=lf
+*.example   text eol=lf
+*.cfg       text eol=lf
+*.ini       text eol=lf
+*.tf        text eol=lf
+*.tfvars    text eol=lf
+Dockerfile* text eol=lf
+*.dockerignore text eol=lf
+
+# Binary — never diff or merge
+*.png       binary
+*.jpg       binary
+*.jpeg      binary
+*.gif       binary
+*.ico       binary
+*.svg       binary
+*.pdf       binary
+*.zip       binary
+*.tar.gz    binary
+*.woff      binary
+*.woff2     binary
+*.ttf       binary
+*.eot       binary
+
+# Linguist — tell GitHub what this repo is
+*.py        linguist-language=Python
+*.ts        linguist-language=TypeScript
+*.tsx       linguist-language=TypeScript
+
+# Diff drivers
+*.py        diff=python
+*.md        diff=markdown

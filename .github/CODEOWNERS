@@ -1,0 +1,41 @@
+# =============================================================================
+# SportsOS — CODEOWNERS
+# Each line is a file pattern followed by the owner(s).
+# The last matching rule takes precedence.
+# =============================================================================
+
+# Default: all files require review from a core maintainer
+*                               @sportsos/core
+
+# Architecture documents — require architecture review
+docs/architecture.md            @sportsos/architecture
+docs/domain-model.md            @sportsos/architecture
+docs/capability-map.md          @sportsos/architecture
+docs/event-storming.md          @sportsos/architecture
+docs/adr/                       @sportsos/architecture
+
+# Backend — bounded contexts
+backend/app/domain/             @sportsos/backend @sportsos/architecture
+backend/app/application/        @sportsos/backend
+backend/app/infrastructure/     @sportsos/backend
+backend/app/interfaces/         @sportsos/backend
+backend/app/shared/             @sportsos/backend @sportsos/architecture
+
+# Payments — requires extra scrutiny
+backend/app/domain/payments/    @sportsos/backend @sportsos/payments-owner
+backend/app/infrastructure/external/payments/  @sportsos/backend @sportsos/payments-owner
+
+# EOS / AI — requires AI + architecture review
+backend/app/domain/eos/         @sportsos/backend @sportsos/ai @sportsos/architecture
+agents/                         @sportsos/ai @sportsos/architecture
+
+# Frontend
+frontend/                       @sportsos/frontend
+
+# Infrastructure — requires DevOps review
+infrastructure/                 @sportsos/devops
+.github/workflows/              @sportsos/devops
+
+# Security-sensitive
+SECURITY.md                     @sportsos/security
+backend/app/shared/security/    @sportsos/backend @sportsos/security

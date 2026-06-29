@@ -1,0 +1,245 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+# =============================================================================
+# uv — package manager configuration
+# Install:  curl -LsSf https://astral.sh/uv/install.sh | sh
+# Sync:     uv sync --extra dev
+# Run:      uv run uvicorn app.main:app --reload
+# =============================================================================
+[tool.uv]
+dev-dependencies = []   # dev extras declared in [project.optional-dependencies]
+
+# =============================================================================
+# Project metadata
+# =============================================================================
+[project]
+name = "sportsos-backend"
+version = "0.1.0"
+description = "SportsOS — AI-native Sports Operating System backend"
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+
+# ---------------------------------------------------------------------------
+# Runtime dependencies
+# ---------------------------------------------------------------------------
+dependencies = [
+    # Web framework
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+
+    # Database
+    "sqlalchemy[asyncio]>=2.0.35",
+    "asyncpg>=0.30.0",
+    "alembic>=1.14.0",
+
+    # Cache / task queue
+    "redis[hiredis]>=5.1.0",
+    "celery[redis]>=5.4.0",
+
+    # Validation & settings
+    "pydantic>=2.10.0",
+    "pydantic-settings>=2.6.0",
+    "email-validator>=2.2.0",
+
+    # Auth
+    "python-jose[cryptography]>=3.3.0",
+    "passlib[bcrypt]>=1.7.4",
+    "python-multipart>=0.0.12",
+
+    # Structured logging
+    "structlog>=24.4.0",
+
+    # HTTP client (for external adapters)
+    "httpx>=0.28.0",
+
+    # Async utilities
+    "anyio>=4.6.0",
+
+    # Rate limiting
+    "slowapi>=0.1.9",
+
+    # Dependency injection
+    "dependency-injector>=4.41.0",
+
+    # Compression middleware
+    "brotli>=1.1.0",
+]
+
+# ---------------------------------------------------------------------------
+# Optional / extras
+# ---------------------------------------------------------------------------
+[project.optional-dependencies]
+# AI / EOS dependencies (feature-flagged; not required for MVP modules)
+ai = [
+    "anthropic>=0.39.0",
+    "openai>=1.55.0",
+    "qdrant-client[async]>=1.12.0",
+    "langchain-core>=0.3.0",
+    "langgraph>=0.2.0",
+]
+
+# Development toolchain
+dev = [
+    # Testing
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "pytest-cov>=6.0.0",
+    "pytest-mock>=3.14.0",
+    "httpx>=0.28.0",         # Test client for FastAPI
+    "factory-boy>=3.3.0",    # Test fixtures
+    "faker>=33.0.0",         # Fake data
+    "freezegun>=1.5.0",      # Freeze time in tests
+
+    # Linting & formatting
+    "ruff>=0.8.0",
+    "mypy>=1.13.0",
+
+    # Type stubs
+    "sqlalchemy[mypy]>=2.0.35",
+    "types-passlib>=1.7.7",
+    "types-python-jose>=3.3.4",
+    "types-redis>=4.6.0",
+
+    # Security scanning
+    "bandit[toml]>=1.8.0",
+
+    # Pre-commit
+    "pre-commit>=4.0.0",
+]
+
+# =============================================================================
+# Ruff — Linting + formatting (replaces Black + isort + flake8)
+# =============================================================================
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["app", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "B",   # flake8-bugbear
+    "C4",  # flake8-comprehensions
+    "UP",  # pyupgrade
+    "N",   # pep8-naming
+    "S",   # bandit (security)
+    "T20", # flake8-print (no print statements in prod code)
+    "PT",  # flake8-pytest-style
+    "RET", # flake8-return
+    "SIM", # flake8-simplify
+    "ANN", # flake8-annotations (type hints required)
+    "TCH", # flake8-type-checking
+    "PTH", # flake8-use-pathlib
+    "ERA", # eradicate (no commented-out code)
+    "RUF", # ruff-specific rules
+]
+ignore = [
+    "ANN101", # self does not need annotation
+    "ANN102", # cls does not need annotation
+    "S101",   # use of assert is fine in tests
+    "B008",   # FastAPI dependency injection pattern
+    "RUF012", # mutable class attributes (SQLAlchemy columns)
+]
+unfixable = ["ERA001"] # never auto-remove commented code
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["S", "ANN", "T20"]
+"alembic/**/*.py" = ["ANN", "ERA"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+split-on-trailing-comma = true
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+
+# =============================================================================
+# Mypy — Static type checking
+# =============================================================================
+[tool.mypy]
+python_version = "3.12"
+strict = true
+pretty = true
+show_error_codes = true
+show_column_numbers = true
+
+# SQLAlchemy 2.x mypy plugin
+plugins = ["sqlalchemy.ext.mypy.plugin", "pydantic.mypy"]
+
+# These packages have incomplete stubs — ignore missing
+ignore_missing_imports = false
+
+[[tool.mypy.overrides]]
+module = [
+    "celery.*",
+    "factory.*",
+    "faker.*",
+    "freezegun.*",
+    "slowapi.*",
+]
+ignore_missing_imports = true
+
+# =============================================================================
+# Pytest
+# =============================================================================
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+python_files = ["test_*.py", "*_test.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = [
+    "--strict-markers",
+    "--strict-config",
+    "-ra",               # show all non-passed tests summary
+    "--cov=app",
+    "--cov-report=term-missing",
+    "--cov-report=html:htmlcov",
+    # --cov-fail-under=80 is enforced in CI only:
+    #   pytest --cov-fail-under=80
+    # Unit tests alone cannot reach 80% because middleware, exception handlers,
+    # and the Celery worker require a live server/DB/Redis (integration tests).
+]
+markers = [
+    "unit: Pure unit tests — no I/O (deselect with -m 'not unit')",
+    "integration: Integration tests — require running Postgres + Redis",
+    "e2e: End-to-end tests — require a running server",
+    "slow: Tests that take more than 1 second",
+]
+
+# =============================================================================
+# Coverage
+# =============================================================================
+[tool.coverage.run]
+source = ["app"]
+omit = [
+    "*/tests/*",
+    "*/migrations/*",
+    "alembic/*",
+    "app/shared/config/*",  # settings — tested implicitly
+]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "raise NotImplementedError",
+    "if TYPE_CHECKING:",
+    "Protocol",
+    "@abstractmethod",
+]
+
+# =============================================================================
+# Bandit — Security linting
+# =============================================================================
+[tool.bandit]
+targets = ["app"]
+skips = ["B101"]  # allow assert in test files (covered by per-file-ignores)

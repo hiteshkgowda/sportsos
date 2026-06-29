@@ -1,0 +1,1 @@
+"""Test factories — factory-boy factories for domain objects and ORM models."""
